@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B站评论区净化助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="Logo" class="logo" />
+        <div>
+          <div class="title">B站评论区净化助手</div>
+          <div class="subtitle" id="headerSubtitle">AI Studio · <code>gemini-decision-1</code></div>
+        </div>
+      </div>
+      <label class="switch" title="开启或暂停评论屏蔽">
+        <input type="checkbox" id="enabledToggle" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="stats-card">
+      <div class="stat-item">
+        <div class="stat-val" id="statScanned">0</div>
+        <div class="stat-lbl">当前页扫描</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val accent" id="statBlocked">0</div>
+        <div class="stat-lbl">已屏蔽争议</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val" id="statTokens">0</div>
+        <div class="stat-lbl">输入 Tokens</div>
+      </div>
+      <button id="rescanBtn" class="icon-btn" title="重新扫描当前标签页">↻ 重扫</button>
+    </section>
+
+    <div id="errorBanner" class="error-banner hidden"></div>
+
+    <nav class="tabs tabs-3">
+      <button class="tab-btn active" data-tab="settings">规则与配置</button>
+      <button class="tab-btn" data-tab="api">接口与模型</button>
+      <button class="tab-btn" data-tab="sandbox">实时测试</button>
+    </nav>
+
+    <main id="tab-settings" class="tab-panel active">
+      <div class="provider-summary">
+        <div class="provider-summary-text">
+          <span class="provider-badge" id="summaryBadge">AI Studio</span>
+          <span id="summaryModelText">gemini-decision-1</span>
+        </div>
+        <button type="button" id="gotoApiTabBtn" class="small-btn">切换 / 配置</button>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span>争议屏蔽阈值：<strong id="thresholdVal">1.50</strong> / 3.00</span>
+          <div class="presets">
+            <button type="button" class="preset-btn" data-val="1.1">严格</button>
+            <button type="button" class="preset-btn" data-val="1.5">均衡</button>
+            <button type="button" class="preset-btn" data-val="2.1">宽松</button>
+          </div>
+        </div>
+        <input type="range" id="thresholdRange" min="0.5" max="2.7" step="0.05" />
+        <div class="range-hints">
+          <span>0.5 几乎全拦</span>
+          <span>1.5 推荐</span>
+          <span>2.7 仅极恶意</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>屏蔽呈现方式</span></div>
+        <div class="segmented" id="displayModeGroup">
+          <button type="button" class="seg-btn" data-mode="collapse">折叠提示条</button>
+          <button type="button" class="seg-btn" data-mode="blur">模糊遮罩</button>
+          <button type="button" class="seg-btn" data-mode="hide">彻底隐藏</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>拦截类别</span></div>
+        <div class="chip-grid" id="categoriesGrid">
+          <label class="check-chip"><input type="checkbox" data-cat="provocation" /> 引战挑衅</label>
+          <label class="check-chip"><input type="checkbox" data-cat="insult" /> 人身攻击</label>
+          <label class="check-chip"><input type="checkbox" data-cat="group_conflict" /> 群体对立</label>
+          <label class="check-chip"><input type="checkbox" data-cat="spam_spoiler" /> 广告/剧透</label>
+          <label class="check-chip"><input type="checkbox" data-cat="other" /> 其他争议</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label-row" for="customFocusInput">
+          <span>自定义关注焦点（可选）</span>
+        </label>
+        <input type="text" id="customFocusInput" placeholder="例如：屏蔽剧透结局、饭圈拉踩、带节奏软广" />
+      </div>
+
+      <div class="field toggles-list">
+        <label class="check-row">
+          <input type="checkbox" id="showDebugBadges" />
+          <span>显示每条评论的 AI 评分标签（便于调参观察）</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="skipUpOwner" />
+          <span>自动放行 UP 主本人评论</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="includeCategoryCheck" />
+          <span>为争议评论补充具体分类（Decisions 二阶段按需分类）</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="blockPureMention" />
+          <span>本地净化纯 @ 人名或 ≥2 个 @ 评论（免 Token）</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="blockOnSafetyFilter" />
+          <span>触发接口安全过滤的极端评论自动屏蔽</span>
+        </label>
+      </div>
+
+      <div class="field" id="whitelistSection">
+        <div class="label-row">
+          <span>白名单用户 (<span id="whitelistCount">0</span>)</span>
+          <button type="button" id="clearCacheBtn" class="text-btn">清空评测缓存</button>
+        </div>
+        <div id="whitelistChips" class="whitelist-chips"></div>
+      </div>
+    </main>
+
+    <main id="tab-api" class="tab-panel">
+      <div class="field">
+        <div class="label-row"><span>选择接口来源</span></div>
+        <div class="segmented segmented-2" id="providerGroup">
+          <button type="button" class="seg-btn" data-provider="aistudio">默认 AI Studio</button>
+          <button type="button" class="seg-btn" data-provider="custom">自定义端点与模型</button>
+        </div>
+      </div>
+
+      <div id="aistudioConfigBox" class="config-subbox">
+        <div class="field">
+          <label class="label-row" for="apiKeyInput">
+            <span>AI Studio API Key</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" class="link">获取 Key ↗</a>
+          </label>
+          <div class="input-group">
+            <input type="password" id="apiKeyInput" placeholder="输入 AIza... 密钥" autocomplete="off" />
+            <button type="button" id="toggleKeyBtn" class="small-btn">显示</button>
+          </div>
+        </div>
+        <div class="hint-line">
+          默认使用官方 <code>gemini-decision-1</code>（<code>/v1beta/decisions</code>），0 输出 Token，支持校准概率与二阶段分类。
+        </div>
+      </div>
+
+      <div id="customConfigBox" class="config-subbox hidden">
+        <div class="field">
+          <div class="label-row"><span>接口兼容格式</span></div>
+          <div class="segmented segmented-2" id="customProtocolGroup">
+            <button type="button" class="seg-btn" data-protocol="openai">OpenAI 兼容</button>
+            <button type="button" class="seg-btn" data-protocol="decisions">Decisions 兼容</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label-row" for="customEndpointInput">
+            <span>API 端点 URL（基础地址或完整路径）</span>
+          </label>
+          <input type="text" id="customEndpointInput" placeholder="例如 https://api.example.com/v1 或完整路径#" autocomplete="off" />
+          <div class="hint-line" id="resolvedEndpointPreview">实际请求地址：-</div>
+        </div>
+
+        <div class="field">
+          <label class="label-row" for="customModelInput"><span>模型名称（Model ID）</span></label>
+          <input type="text" id="customModelInput" placeholder="例如：jev、gpt-4o-mini、deepseek-chat、gemini-decision-1" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label class="label-row" for="customApiKeyInput"><span>API Key（本地无鉴权网关可留空）</span></label>
+          <div class="input-group">
+            <input type="password" id="customApiKeyInput" placeholder="输入 sk-... 或自定义密钥" autocomplete="off" />
+            <button type="button" id="toggleCustomKeyBtn" class="small-btn">显示</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label class="label-row" for="customAuthSelect"><span>鉴权请求头</span></label>
+            <select id="customAuthSelect" class="select-input">
+              <option value="bearer">Authorization: Bearer</option>
+              <option value="goog">x-goog-api-key</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label-row" for="customTempInput"><span>Temperature (OpenAI)</span></label>
+            <input type="number" id="customTempInput" min="0" max="1" step="0.05" value="0.1" />
+          </div>
+        </div>
+
+        <div class="hint-line">
+          提示：末尾加 <code>#</code> 可禁止自动补全路径（例如 <code>https://host/custom#</code>）。
+        </div>
+      </div>
+
+      <button type="button" id="testConnBtn" class="secondary-btn">测试当前接口连通性</button>
+      <div id="connTestResult" class="test-result hidden"></div>
+    </main>
+
+    <main id="tab-sandbox" class="tab-panel">
+      <div class="field">
+        <div class="label-row">
+          <span>快速样例</span>
+        </div>
+        <div class="sample-pills">
+          <button type="button" class="sample-btn" data-text="太棒了，这个讲解逻辑好清晰，三连支持一下！">正常赞美</button>
+          <button type="button" class="sample-btn" data-text="也就只有孝子才看得下去这种洗地视频了，真搞笑[doge]">阴阳引战</button>
+          <button type="button" class="sample-btn" data-text="脑子有病吧，讲的什么垃圾玩意，赶紧退网别出来丢人现眼了">人身攻击</button>
+          <button type="button" class="sample-btn" data-text="某些群体就是这样，不管什么视频都要进来打拳带节奏，真是绝了">群体对立</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label-row" for="testTitleInput"><span>模拟视频标题（上下文）</span></label>
+        <input type="text" id="testTitleInput" value="深度解析新款笔记本性能实测与选购建议" />
+      </div>
+
+      <div class="field">
+        <label class="label-row" for="testCommentInput"><span>待测试评论内容</span></label>
+        <textarea id="testCommentInput" rows="3" placeholder="输入一条哔哩哔哩评论...">也就只有孝子才看得下去这种恰饭视频了，收了多少米啊[doge]</textarea>
+      </div>
+
+      <button type="button" id="runTestBtn" class="primary-btn">调用当前模型评测</button>
+
+      <div id="testResultBox" class="test-result hidden"></div>
+    </main>
+
+    <footer class="footer">
+      <span id="lifetimeStat">累计扫描 0 条 · 0 tokens</span>
+      <span id="saveStatus">已自动保存</span>
+    </footer>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

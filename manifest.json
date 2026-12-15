@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "B站评论区净化助手 (Gemini Decision 1)",
+  "version": "1.0.0",
+  "description": "使用 Google AI Studio 的 gemini-decision-1 校准决策模型，实时识别并折叠/屏蔽哔哩哔哩评论区中的引战、攻击、对立等争议内容。",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://*.bilibili.com/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.bilibili.com/video/*",
+        "https://www.bilibili.com/bangumi/play/*",
+        "https://www.bilibili.com/opus/*",
+        "https://www.bilibili.com/read/*",
+        "https://www.bilibili.com/list/*",
+        "https://t.bilibili.com/*",
+        "https://space.bilibili.com/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "B站评论区净化助手 (Gemini Decision 1)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
