@@ -2,7 +2,7 @@
  * Shared configuration defaults, category definitions, and helpers.
  */
 
-export const GEMINI_DECISION_MODEL = "gemini-decision-1";
+export const GEMINI_DECISION_MODEL = "gemini-decision-2";
 export const GEMINI_DECISIONS_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/decisions";
 
@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS = {
   settingsVersion: 2,
   enabled: true,
   apiProvider: "aistudio", // "aistudio" | "custom"
+  aistudioModel: GEMINI_DECISION_MODEL, // "gemini-decision-2" | "gemini-decision-1"
   apiKey: "",
   customProtocol: "openai", // "openai" | "decisions"
   customEndpoint: "",
@@ -104,10 +105,11 @@ export function resolveEndpointUrl(rawUrl, protocol = "openai") {
 export function getActiveProviderConfig(settings) {
   const isCustom = settings.apiProvider === "custom";
   if (!isCustom) {
+    const model = String(settings.aistudioModel || GEMINI_DECISION_MODEL).trim() || GEMINI_DECISION_MODEL;
     return {
       provider: "aistudio",
       protocol: "decisions",
-      model: GEMINI_DECISION_MODEL,
+      model,
       endpoint: GEMINI_DECISIONS_ENDPOINT,
       apiKey: (settings.apiKey || "").trim(),
       authType: "goog",

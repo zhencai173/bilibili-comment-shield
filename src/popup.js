@@ -40,6 +40,7 @@ const els = {
   // Tab 2: API & model
   providerBtns: document.querySelectorAll("#providerGroup .seg-btn"),
   aistudioConfigBox: document.getElementById("aistudioConfigBox"),
+  aistudioModelSelect: document.getElementById("aistudioModelSelect"),
   customConfigBox: document.getElementById("customConfigBox"),
   apiKeyInput: document.getElementById("apiKeyInput"),
   toggleKeyBtn: document.getElementById("toggleKeyBtn"),
@@ -136,6 +137,7 @@ function escapeHtml(str) {
 
 function renderSettings() {
   els.enabledToggle.checked = Boolean(currentSettings.enabled);
+  els.aistudioModelSelect.value = currentSettings.aistudioModel || "gemini-decision-2";
   els.apiKeyInput.value = currentSettings.apiKey || "";
   els.customEndpointInput.value = currentSettings.customEndpoint || "";
   els.customModelInput.value = currentSettings.customModel || "";
@@ -335,6 +337,12 @@ function bindEvents() {
       renderProviderState();
       saveSettings(true);
     });
+  });
+
+  els.aistudioModelSelect.addEventListener("change", () => {
+    currentSettings.aistudioModel = els.aistudioModelSelect.value;
+    renderProviderState();
+    saveSettings(true);
   });
 
   els.apiKeyInput.addEventListener("input", () => {

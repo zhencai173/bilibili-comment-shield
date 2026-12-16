@@ -638,7 +638,7 @@ function makeDefaultSafetyFallback(item) {
 
 /**
  * Evaluates a batch of comments using the active provider:
- * - Decisions API (AI Studio `gemini-decision-1` or custom Decisions-compatible endpoint)
+ * - Decisions API (AI Studio `gemini-decision-2` or custom Decisions-compatible endpoint)
  * - OpenAI-compatible Chat Completions (for custom models like `jev`, etc.)
  */
 export async function evaluateCommentsBatch(

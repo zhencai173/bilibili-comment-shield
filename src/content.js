@@ -17,6 +17,7 @@
     settingsVersion: 2,
     enabled: true,
     apiProvider: "aistudio",
+    aistudioModel: "gemini-decision-2",
     apiKey: "",
     customProtocol: "openai",
     customEndpoint: "",
@@ -1040,9 +1041,9 @@
     const prevFocus = settings.customFocus;
     const prevCatCheck = settings.includeCategoryCheck;
     const prevPureMention = settings.blockPureMention;
-    const prevModelKey = `${settings.apiProvider}|${settings.customProtocol}|${settings.customEndpoint}|${settings.customModel}|${settings.apiKey}|${settings.customApiKey}`;
+    const prevModelKey = `${settings.apiProvider}|${settings.aistudioModel}|${settings.customProtocol}|${settings.customEndpoint}|${settings.customModel}|${settings.apiKey}|${settings.customApiKey}`;
     settings = mergeSettings(changes.settings.newValue);
-    const nextModelKey = `${settings.apiProvider}|${settings.customProtocol}|${settings.customEndpoint}|${settings.customModel}|${settings.apiKey}|${settings.customApiKey}`;
+    const nextModelKey = `${settings.apiProvider}|${settings.aistudioModel}|${settings.customProtocol}|${settings.customEndpoint}|${settings.customModel}|${settings.apiKey}|${settings.customApiKey}`;
 
     if (
       prevFocus !== settings.customFocus ||

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "B站评论区净化助手 (Gemini Decision 1)",
-  "version": "1.0.0",
-  "description": "使用 Google AI Studio 的 gemini-decision-1 校准决策模型，实时识别并折叠/屏蔽哔哩哔哩评论区中的引战、攻击、对立等争议内容。",
+  "name": "B站评论区净化助手 (Gemini Decision 2)",
+  "version": "1.1.0",
+  "description": "使用 Google AI Studio 的 gemini-decision-2 校准决策模型（并支持自定义兼容端点），实时识别并屏蔽哔哩哔哩评论区争议内容。",
   "permissions": [
     "storage",
     "activeTab"
@@ -36,7 +36,7 @@
   ],
   "action": {
     "default_popup": "src/popup.html",
-    "default_title": "B站评论区净化助手 (Gemini Decision 1)",
+    "default_title": "B站评论区净化助手 (Gemini Decision 2)",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

@@ -13,7 +13,7 @@
         <img src="../icons/icon48.png" alt="Logo" class="logo" />
         <div>
           <div class="title">B站评论区净化助手</div>
-          <div class="subtitle" id="headerSubtitle">AI Studio · <code>gemini-decision-1</code></div>
+          <div class="subtitle" id="headerSubtitle">AI Studio · <code>gemini-decision-2</code></div>
         </div>
       </div>
       <label class="switch" title="开启或暂停评论屏蔽">
@@ -50,7 +50,7 @@
       <div class="provider-summary">
         <div class="provider-summary-text">
           <span class="provider-badge" id="summaryBadge">AI Studio</span>
-          <span id="summaryModelText">gemini-decision-1</span>
+          <span id="summaryModelText">gemini-decision-2</span>
         </div>
         <button type="button" id="gotoApiTabBtn" class="small-btn">切换 / 配置</button>
       </div>
@@ -142,6 +142,13 @@
 
       <div id="aistudioConfigBox" class="config-subbox">
         <div class="field">
+          <label class="label-row" for="aistudioModelSelect"><span>AI Studio 模型</span></label>
+          <select id="aistudioModelSelect" class="select-input">
+            <option value="gemini-decision-2">gemini-decision-2（最新推荐）</option>
+            <option value="gemini-decision-1">gemini-decision-1（上一代）</option>
+          </select>
+        </div>
+        <div class="field">
           <label class="label-row" for="apiKeyInput">
             <span>AI Studio API Key</span>
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" class="link">获取 Key ↗</a>
@@ -152,7 +159,7 @@
           </div>
         </div>
         <div class="hint-line">
-          默认使用官方 <code>gemini-decision-1</code>（<code>/v1beta/decisions</code>），0 输出 Token，支持校准概率与二阶段分类。
+          默认使用官方 <code>gemini-decision-2</code>（<code>/v1beta/decisions</code>），0 输出 Token，支持校准概率与二阶段分类。
         </div>
       </div>
 
@@ -175,7 +182,7 @@
 
         <div class="field">
           <label class="label-row" for="customModelInput"><span>模型名称（Model ID）</span></label>
-          <input type="text" id="customModelInput" placeholder="例如：jev、gpt-4o-mini、deepseek-chat、gemini-decision-1" autocomplete="off" />
+          <input type="text" id="customModelInput" placeholder="例如：jev、gpt-4o-mini、deepseek-chat、gemini-decision-2" autocomplete="off" />
         </div>
 
         <div class="field">
